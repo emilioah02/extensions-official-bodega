@@ -1,0 +1,79 @@
+schema_version: "1.0"
+name: bodega
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Bodega
+  en: Inventory
+description:
+  es: Inventario de insumos, movimientos de stock y predicción de compras.
+  en: Inputs inventory, stock movements, and purchase forecasting.
+license: Proprietary
+homepage_url: https://agromeda.web.app/extensions/bodega
+repository_url: https://github.com/Agromeda/extensions-official-bodega
+
+categories:
+  - economics
+  - reporting
+
+min_app_version: "2.0.0"
+target_size_kb_max: 1024
+
+permissions:
+  - read:active_parcel
+  - read:bodega_stock
+  - read:activity_log
+  - write:bodega_stock
+  - write:activity_log
+  - write:notifications
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+
+pricing:
+  model: free
+
+contributes:
+  sidebar_entries:
+    - id: bodega_main
+      label: { es: Bodega, en: Inventory }
+      icon: inventory_2_rounded
+      route: /bodega
+      category: economics
+      order: 20
+  screens:
+    - id: bodega_home
+      route: /bodega
+      runtime: declarative
+      entry: ui/home.yaml
+    - id: bodega_movement
+      route: /bodega/movimiento
+      runtime: declarative
+      entry: ui/movement.yaml
+    - id: bodega_forecast
+      route: /bodega/proyeccion
+      runtime: declarative
+      entry: ui/forecast.yaml
+  milpa_topics:
+    - knowledge/bodega-base.milpa-pack.yaml
+  ai_edit_handlers:
+    - action_key: bodega.stock.movement.record
+      label: { es: Registrar movimiento, en: Record stock movement }
+      category: bodega
+      fields:
+        - { name: input_id, type: string, required: true }
+        - { name: kind, type: enum, required: true, enum_values: [in, out, adjust, transfer] }
+        - { name: quantity, type: number, required: true }
+        - { name: parcel_id, type: parcel_id }
+    - action_key: bodega.input.add
+      label: { es: Agregar insumo nuevo, en: Add new input }
+      category: bodega
+      fields:
+        - { name: name, type: string, required: true }
+        - { name: category, type: enum, required: true, enum_values: [fertilizante, plaguicida, herbicida, semilla, sustrato, bioinsumo, infraestructura, combustible, otro] }
+        - { name: unit, type: string, required: true }
+  dashboard_widgets:
+    - id: bodega_low_stock
+      slot: home_overview
+      runtime: declarative
+      entry: ui/widget_low_stock.yaml
